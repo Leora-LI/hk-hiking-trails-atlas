@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="在地圖上探索香港的 150 條遠足路線，按地區、類型或難度搜尋。">
+  <meta name="theme-color" content="#f7f7f0">
+  <title>香港遠足路線地圖</title>
+  <link rel="stylesheet" href="./leaflet.css">
+  <link rel="stylesheet" href="./vendor/maplibre-gl.css">
+  <link rel="stylesheet" href="./site.css">
+  <script defer src="./leaflet.js"></script>
+  <script defer src="./vendor/maplibre-gl.js"></script>
+  <script defer src="./vendor/leaflet-maplibre-gl.js"></script>
+  <script defer src="./map.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div>
+        <h1>香港遠足路線地圖</h1>
+        <p id="atlas-summary">正在載入路線目錄</p>
+      </div>
+    </div>
+    <details class="sources">
+      <summary>資料與下載</summary>
+      <div class="source-card">
+        <p>路線線形及屬性由香港特別行政區政府漁農自然護理署透過空間數據共享平台（CSDI）提供。</p>
+        <p>開放狀況、預計時間及行前資訊請參閱漁護署的官方路線頁。</p>
+        <ul>
+          <li><a href="./data/catalogue.json" download>下載路線目錄 JSON</a></li>
+          <li><a href="./trails.geojson" download>下載路線線形 GeoJSON</a></li>
+          <li><a href="https://portal.csdi.gov.hk/csdi-webpage/dataset/afcd_rcd_1665568199103_4360" target="_blank" rel="noopener">CSDI 原始資料集</a></li>
+          <li><a href="https://github.com/Leora-LI/hk-hiking-trails-atlas/blob/main/docs/data-sources.md" target="_blank" rel="noopener">欄位來源與底圖署名</a></li>
+        </ul>
+      </div>
+    </details>
+  </header>
+
+  <main class="atlas">
+    <aside class="directory" aria-labelledby="directory-title">
+      <div class="directory-controls">
+        <h2 id="directory-title">路線目錄</h2>
+        <div class="search-field">
+          <label class="sr-only" for="route-search">搜尋路線名稱或編號</label>
+          <span class="search-icon" aria-hidden="true"></span>
+          <input type="search" id="route-search" placeholder="搜尋路線、地名或編號" autocomplete="off" disabled>
+        </div>
+        <div class="filter-grid">
+          <label>地區
+            <select id="region-filter" disabled><option value="">全部地區</option></select>
+          </label>
+          <label>類型
+            <select id="category-filter" disabled><option value="">全部類型</option></select>
+          </label>
+          <label>難度
+            <select id="difficulty-filter" disabled><option value="">全部難度</option></select>
+          </label>
+        </div>
+        <div class="results-bar">
+          <p id="results-status" role="status" aria-live="polite">正在載入</p>
+          <button id="clear-filters" class="quiet-button" type="button" hidden>清除篩選</button>
+        </div>
+      </div>
+      <ul id="route-list" class="route-list"></ul>
+      <p id="list-message" class="list-message" hidden></p>
+    </aside>
+
+    <section class="map-panel" aria-label="香港遠足路線分布">
+      <div class="map-frame">
+        <div id="map" aria-label="互動路線地圖"></div>
+        <div class="map-toolbar">
+          <div class="basemap-switch" role="group" aria-label="底圖">
+            <button type="button" id="street-map" aria-pressed="true" disabled>地圖</button>
+            <button type="button" id="imagery-map" aria-pressed="false" disabled>航空影像</button>
+          </div>
+          <button type="button" id="fit-map" class="fit-button" title="縮放至目前結果" disabled>總覽</button>
+        </div>
+        <p id="map-message" class="map-message" role="status" hidden></p>
+        <div class="map-legend" aria-label="路線顏色">
+          <span><i class="line-sample mac" aria-hidden="true"></i>麥理浩徑</span>
+          <span><i class="line-sample wilson" aria-hidden="true"></i>衞奕信徑</span>
+          <span><i class="line-sample island" aria-hidden="true"></i>港島徑</span>
+          <span><i class="line-sample lantau" aria-hidden="true"></i>鳳凰徑</span>
+          <span><i class="line-sample other" aria-hidden="true"></i>其他路線</span>
+        </div>
+      </div>
+      <article id="route-detail" class="route-detail" aria-labelledby="detail-name" hidden>
+        <div class="detail-heading">
+          <div>
+            <p id="detail-category" class="detail-category"></p>
+            <h2 id="detail-name"></h2>
+          </div>
+          <button class="close-detail" id="close-detail" type="button" aria-label="關閉路線詳情">×</button>
+        </div>
+        <dl class="route-facts">
+          <div><dt>參考里程</dt><dd id="detail-distance"></dd></div>
+          <div><dt>難度</dt><dd id="detail-difficulty"></dd></div>
+          <div><dt>起點</dt><dd id="detail-start"></dd></div>
+          <div><dt>終點</dt><dd id="detail-end"></dd></div>
+        </dl>
+        <p id="detail-map-note" class="detail-map-note" hidden>地圖暫未收錄此路線。</p>
+        <a class="official-link" id="official-route-link" href="https://www.hiking.gov.hk/trail" target="_blank" rel="noopener">漁護署詳情、用時及 GPX <span aria-hidden="true">↗</span></a>
+      </article>
+    </section>
+  </main>
+  <noscript><p class="noscript">請啟用 JavaScript，或<a href="./data/catalogue.json">開啟路線目錄</a>。</p></noscript>
+</body>
+</html>

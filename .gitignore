@@ -1,0 +1,16 @@
+# Local working data and hosting configuration
+data/raw/
+.openai/
+
+# Local credentials and caches
+.env
+.env.*
+.venv/
+__pycache__/
+*.py[cod]
+
+# GIS workspaces and archives
+*.gdb/
+*.aprx
+*.gpkg
+*.tar.gz
